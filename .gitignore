@@ -1,0 +1,21 @@
+# Python temporary files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+ryu-env/
+
+# Local secrets
+.env
+.env.*
+
+# Runtime state and logs
+state/
+*.log
+
+# Editor files
+.vscode/
+.idea/
