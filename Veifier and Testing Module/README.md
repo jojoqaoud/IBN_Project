@@ -1,5 +1,4 @@
 Member 4 – Verifier & Testing
-
 1. Overview
 
 This module is responsible for verifying whether network intents have been successfully implemented and whether the actual network behavior matches the requested intent.
