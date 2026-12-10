@@ -1,0 +1,148 @@
+import pytest
+from verifier import Verifier
+
+
+@pytest.fixture
+def verifier():
+    return Verifier()
+
+
+# ==========================================
+# BLOCK TESTS
+# ==========================================
+
+def test_block_pass(verifier):
+    result = verifier.verify_intent(
+        {"intent_id": "1", "intent_type": "block"},
+        {"ping_success": False}
+    )
+    assert result["status"] == "PASS"
+
+
+def test_block_fail(verifier):
+    result = verifier.verify_intent(
+        {"intent_id": "2", "intent_type": "block"},
+        {"ping_success": True}
+    )
+    assert result["status"] == "FAIL"
+
+
+# ==========================================
+# ALLOW TESTS
+# ==========================================
+
+def test_allow_pass(verifier):
+    result = verifier.verify_intent(
+        {"intent_id": "3", "intent_type": "allow"},
+        {"ping_success": True}
+    )
+    assert result["status"] == "PASS"
+
+
+def test_allow_fail(verifier):
+    result = verifier.verify_intent(
+        {"intent_id": "4", "intent_type": "allow"},
+        {"ping_success": False}
+    )
+    assert result["status"] == "FAIL"
+
+
+# ==========================================
+# ISOLATION TESTS
+# ==========================================
+
+def test_isolation_pass(verifier):
+    result = verifier.verify_intent(
+        {"intent_id": "5", "intent_type": "isolate_host"},
+        {"ping_results": {"h2": False, "h3": False}}
+    )
+    assert result["status"] == "PASS"
+
+
+def test_isolation_fail(verifier):
+    result = verifier.verify_intent(
+        {"intent_id": "6", "intent_type": "isolate_host"},
+        {"ping_results": {"h2": False, "h3": True}}
+    )
+    assert result["status"] == "FAIL"
+
+
+# ==========================================
+# ROUTING TESTS
+# ==========================================
+
+def test_routing_pass(verifier):
+    result = verifier.verify_intent(
+        {
+            "intent_id": "7",
+            "intent_type": "route_through_switch",
+            "via_switch": "s2"
+        },
+        {"actual_path": ["s1", "s2", "s3"]}
+    )
+    assert result["status"] == "PASS"
+
+
+def test_routing_fail(verifier):
+    result = verifier.verify_intent(
+        {
+            "intent_id": "8",
+            "intent_type": "route_through_switch",
+            "via_switch": "s2"
+        },
+        {"actual_path": ["s1", "s3"]}
+    )
+    assert result["status"] == "FAIL"
+
+
+# ==========================================
+# BANDWIDTH TESTS
+# ==========================================
+
+def test_bandwidth_pass(verifier):
+    result = verifier.verify_intent(
+        {
+            "intent_id": "9",
+            "intent_type": "bandwidth_limit",
+            "bandwidth_mbps": 10
+        },
+        {"measured_mbps": 9.5}
+    )
+    assert result["status"] == "PASS"
+
+
+def test_bandwidth_fail(verifier):
+    result = verifier.verify_intent(
+        {
+            "intent_id": "10",
+            "intent_type": "bandwidth_limit",
+            "bandwidth_mbps": 10
+        },
+        {"measured_mbps": 12}
+    )
+    assert result["status"] == "FAIL"
+
+
+# ==========================================
+# INVALID INPUT TESTS
+# ==========================================
+
+def test_missing_ping_result(verifier):
+    result = verifier.verify_intent(
+        {"intent_type": "block"},
+        {}
+    )
+    assert result["status"] == "ERROR"
+
+
+def test_unsupported_intent(verifier):
+    result = verifier.verify_intent(
+        {"intent_type": "unknown"},
+        {}
+    )
+    assert result["status"] == "ERROR"
+
+
+def test_invalid_intent(verifier):
+    result = verifier.verify_intent(None, {})
+    assert result["status"] == "ERROR"
