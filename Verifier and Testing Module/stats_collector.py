@@ -99,6 +99,74 @@ class StatsCollector:
         switches = self.get_switches()
         return {str(dpid): self.get_port_stats(dpid) for dpid in switches}
 
+    def get_aggregate_flow_stats(self, dpid):
+        """Return aggregate flow statistics for a single switch DPID."""
+        data = self._request("GET", f"/stats/aggregateflow/{dpid}")
+        if isinstance(data, dict):
+            agg = data.get(str(dpid))
+            if agg is None:
+                agg = data.get(dpid, [])
+            return agg if isinstance(agg, list) else [agg]
+        if isinstance(data, list):
+            return data
+        return []
+
+    def get_meter_stats(self, dpid):
+        """Return OpenFlow meter statistics for a single switch DPID."""
+        data = self._request("GET", f"/stats/meter/{dpid}")
+        if isinstance(data, dict):
+            meters = data.get(str(dpid))
+            if meters is None:
+                meters = data.get(dpid, [])
+            return meters if isinstance(meters, list) else []
+        if isinstance(data, list):
+            return data
+        return []
+
+    def get_meter_config(self, dpid):
+        """Return OpenFlow meter configuration entries for a single switch DPID."""
+        data = self._request("GET", f"/stats/meterconfig/{dpid}")
+        if isinstance(data, dict):
+            meters = data.get(str(dpid))
+            if meters is None:
+                meters = data.get(dpid, [])
+            return meters if isinstance(meters, list) else []
+        if isinstance(data, list):
+            return data
+        return []
+
+    def verify_cookies_removed(self, removed_rules):
+        """
+        Verify via Ryu /stats/flow/<dpid> that none of the deleted cookies remain installed.
+
+        `removed_rules` is a list of dicts containing `switch_id` (or `dpid`) and `cookie`.
+        """
+        if not removed_rules:
+            return {"verified": True, "remaining_cookies": []}
+
+        cookies_by_switch = {}
+        for rule in removed_rules:
+            if not isinstance(rule, dict):
+                continue
+            dpid = rule.get("switch_id", rule.get("dpid"))
+            cookie = rule.get("cookie")
+            if dpid is None or cookie is None:
+                continue
+            cookies_by_switch.setdefault(str(dpid), set()).add(int(cookie))
+
+        remaining = []
+        for dpid_str, target_cookies in cookies_by_switch.items():
+            flows = self.get_flow_stats(dpid_str)
+            for flow in flows:
+                flow_cookie = flow.get("cookie")
+                if flow_cookie is not None and int(flow_cookie) in target_cookies:
+                    remaining.append({"switch_id": dpid_str, "cookie": int(flow_cookie)})
+
+        return {
+            "verified": len(remaining) == 0,
+            "remaining_cookies": remaining,
+        }
+
     def summarize_network_stats(self):
         """Aggregate switch, flow, packet, byte, drop, and error counters across the network."""
         switches = self.get_switches()

@@ -283,3 +283,38 @@ def test_infer_active_path_ignores_controller_punt_flows():
 
     path = collector.infer_active_path(before, after, src_ip="10.0.0.1", dst_ip="10.0.0.2")
     assert path == ["s1", "s2"]
+
+
+def test_aggregate_flow_and_meter_stats_and_cookie_removal_check():
+    flows_state = {
+        "1": [{"cookie": 1001, "priority": 200}],
+        "2": [],
+    }
+
+    def ryu_req(method, path, payload=None):
+        if method == "GET" and path == "/stats/aggregateflow/1":
+            return {"1": [{"packet_count": 42, "byte_count": 4200, "flow_count": 3}]}
+        if method == "GET" and path == "/stats/meter/1":
+            return {"1": [{"meter_id": 7, "packet_in_count": 10}]}
+        if method == "GET" and path == "/stats/meterconfig/1":
+            return {"1": [{"meter_id": 7, "bands": [{"rate": 10000}]}]}
+        if method == "GET" and path.startswith("/stats/flow/"):
+            dpid = path.rsplit("/", 1)[-1]
+            return {dpid: flows_state.get(dpid, [])}
+        raise AssertionError(f"Unexpected {method} {path}")
+
+    collector = StatsCollector(request_fn=ryu_req)
+    agg = collector.get_aggregate_flow_stats(1)
+    assert agg[0]["flow_count"] == 3
+    assert collector.get_meter_stats(1)[0]["meter_id"] == 7
+    assert collector.get_meter_config(1)[0]["bands"][0]["rate"] == 10000
+
+    # Cookie 1001 is still on switch 1 -> not verified removed
+    check_fail = collector.verify_cookies_removed([{"switch_id": 1, "cookie": 1001}])
+    assert check_fail["verified"] is False
+    assert check_fail["remaining_cookies"] == [{"switch_id": "1", "cookie": 1001}]
+
+    # Simulate flow removed -> verified
+    flows_state["1"] = []
+    check_ok = collector.verify_cookies_removed([{"switch_id": 1, "cookie": 1001}])
+    assert check_ok["verified"] is True

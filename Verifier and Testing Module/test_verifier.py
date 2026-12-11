@@ -199,3 +199,27 @@ def test_bandwidth_below_min_threshold_fails(verifier):
     }
     result = verifier.verify_intent(intent, {"measured_mbps": 0.5})
     assert result["status"] == "FAIL"
+
+
+# 23. Isolation with shared "hosts" field (pass, missing host, ignores target)
+def test_isolation_with_shared_hosts_scope(verifier):
+    intent = {
+        "id": 23,
+        "type": "isolate",
+        "target": "h1",
+        "hosts": ["h1", "h2", "h3"],
+    }
+    ok = verifier.verify_intent(intent, {"ping_results": {"h2": False, "h3": False, "h4": True}})
+    assert ok["status"] == "PASS"
+
+    missing = verifier.verify_intent(intent, {"ping_results": {"h2": False}})
+    assert missing["status"] == "ERROR"
+    assert "h3" in missing["failure_reason"]
+
+
+# 24. Pending SENT execution_status is treated as ERROR if not finalized
+def test_pending_sent_execution_status_returns_error(verifier):
+    intent = {"id": 24, "type": "block", "src": "h1", "dst": "h2"}
+    result = verifier.verify_intent(intent, {"execution_status": "SENT"})
+    assert result["status"] == "ERROR"
+    assert "SENT" in result["failure_reason"]

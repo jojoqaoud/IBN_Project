@@ -63,7 +63,7 @@ class Verifier:
     # 2. ISOLATION VERIFICATION
     # ==========================================
 
-    def verify_isolation(self, ping_results):
+    def verify_isolation(self, ping_results, expected_hosts=None, target=None):
 
         if not isinstance(ping_results, dict):
             return self._error(
@@ -86,10 +86,44 @@ class Verifier:
                 "All ping results must be boolean values"
             )
 
+        hosts_to_check = list(ping_results.keys())
+        if expected_hosts is not None:
+            if not isinstance(expected_hosts, (list, tuple, set)) or not expected_hosts:
+                return self._error(
+                    "isolation",
+                    "hosts scope must be a non-empty list of host names"
+                )
+            if not all(isinstance(h, str) and h.strip() for h in expected_hosts):
+                return self._error(
+                    "isolation",
+                    "Every host in isolation scope must be a non-empty string"
+                )
+            scoped_peers = []
+            for h in expected_hosts:
+                name = h.strip()
+                if target and name == target:
+                    continue
+                if name not in scoped_peers:
+                    scoped_peers.append(name)
+
+            if not scoped_peers:
+                return self._error(
+                    "isolation",
+                    "No peer hosts remain in isolation scope"
+                )
+
+            missing_hosts = [h for h in scoped_peers if h not in ping_results]
+            if missing_hosts:
+                return self._error(
+                    "isolation",
+                    f"Missing isolation test results for scoped hosts: {missing_hosts}"
+                )
+            hosts_to_check = scoped_peers
+
         failed_connections = [
             host
-            for host, success in ping_results.items()
-            if success
+            for host in hosts_to_check
+            if ping_results[host]
         ]
 
         passed = len(failed_connections) == 0
@@ -249,6 +283,15 @@ class Verifier:
                 intent_type
             )
 
+        elif execution_status == "SENT":
+
+            result = self._error(
+                "execution",
+                "Intent execution is still pending (SENT); waiting for final status",
+                intent_id,
+                intent_type
+            )
+
         elif execution_status not in (None, "SUCCESS"):
 
             result = self._error(
@@ -267,8 +310,15 @@ class Verifier:
 
         elif intent_type == "isolate":
 
+            expected_hosts = (
+                intent.get("hosts")
+                if "hosts" in intent
+                else intent.get("isolation_scope")
+            )
             result = self.verify_isolation(
-                test_result.get("ping_results")
+                test_result.get("ping_results"),
+                expected_hosts=expected_hosts,
+                target=intent.get("target"),
             )
 
         elif intent_type == "route_via":

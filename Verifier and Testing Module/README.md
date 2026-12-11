@@ -110,7 +110,7 @@ Capabilities:
 
 - `process_verification(verification_result)` — returns `NO_ROLLBACK`, `ROLLBACK_REQUIRED`, or `ERROR`.
 - `capture_snapshot(intent_id=None, flows=None, metadata=None)` — stores pre-intent flow tables (via `StatsCollector` if configured).
-- `execute_rollback(intent_id=None, rollback_handler=None, snapshot=None)` — restores state via Member 3's `rollback_handler` or `StatsCollector.restore_flow_snapshot()` and measures `rollback_time_ms`.
+- `execute_rollback(intent_id=None, rollback_handler=None, snapshot=None)` — restores state via Member 3's `rollback_handler`, `DELETE /intent/{id}` (`create_http_delete_handler` / `compiler_base_url`), or `StatsCollector.restore_flow_snapshot()` and measures `rollback_time_ms` (plus `deletion_verified` when verifying cookie removal).
 - `handle_verification_and_rollback(...)` — evaluates verification, executes rollback on failure/error, and optionally runs `post_rollback_verifier`.
 - `get_rollback_metrics()` — aggregates rollback count, success rate, and min/avg/max latency.
 
@@ -118,7 +118,7 @@ Capabilities:
 
 `StatsCollector(base_url="http://127.0.0.1:8080", timeout=3.0, request_fn=None)` queries Ryu `ofctl_rest` using Python's standard library (plus injectable `request_fn` for unit testing):
 
-- `get_switches()`, `get_flow_stats(dpid)`, `get_all_flow_stats()`, `get_port_stats(dpid)`, `get_all_port_stats()`.
+- `get_switches()`, `get_flow_stats(dpid)`, `get_all_flow_stats()`, `get_port_stats(dpid)`, `get_all_port_stats()`, `get_aggregate_flow_stats(dpid)`, `get_meter_stats(dpid)`, `get_meter_config(dpid)`, and `verify_cookies_removed(removed_rules)`.
 - `summarize_network_stats()` — aggregates switches, flow counts, packet/byte counters, rx/tx packets, drops, and errors.
 - `infer_active_path(before_flows, after_flows, src_ip=None, dst_ip=None)` — detects switches whose forwarding flow `packet_count` increased during a test (excluding `DROP` rules, `OUTPUT:CONTROLLER` table-miss rules, and unrelated IP matches).
 - `add_flow()`, `delete_flow()`, `clear_flows(dpid)`, and `restore_flow_snapshot(snapshot)` (pre-converts and validates all snapshot flows across all switches before clearing any switch table, so a conversion error leaves existing flows untouched).
@@ -226,17 +226,17 @@ python3 -B -m pytest -p no:cacheprovider -v
 
 | Test File | Tests Passed |
 | --- | --- |
-| `test_verifier.py` | 22 |
+| `test_verifier.py` | 24 |
 | `test_ping_tester.py` | 4 |
 | `test_iperf_tester.py` | 5 |
 | `test_routing_integration.py` | 3 |
 | `test_bandwidth_integration.py` | 3 |
 | `test_rollback_manager.py` | 5 |
-| `test_stats_collector.py` | 6 |
-| `test_rollback_execution.py` | 4 |
-| `test_verification_pipeline.py` | 5 |
+| `test_stats_collector.py` | 7 |
+| `test_rollback_execution.py` | 6 |
+| `test_verification_pipeline.py` | 8 |
 | `test_experiment_runner.py` | 1 |
-| **Total** | **58** |
+| **Total** | **66** |
 
 ## 12. Experiments
 
@@ -279,7 +279,7 @@ Observed live run on Ubuntu Mininet + Ryu (`DiamondTopo`, `simple_switch_stp_13`
 
 ## 13. Current Integration Status
 
-Member 4's modules are implemented, tested across **58 automated tests**, and verified live on Mininet + Ryu (`DiamondTopo`) for probing, path discrimination (`s2` vs `s3`), statistics collection, failure detection, and snapshot rollback.
+Member 4's modules are implemented, tested across **66 automated tests**, and verified live on Mininet + Ryu (`DiamondTopo`) for probing, path discrimination (`s2` vs `s3`), statistics collection, failure detection, and snapshot rollback.
 
 The following still require final live integration testing with Member 3's Compiler on Linux:
 
@@ -289,4 +289,4 @@ The following still require final live integration testing with Member 3's Compi
 
 ## 14. Summary
 
-Member 4 provides the verification, statistics, automated rollback, and experimentation layer of the Intent-Based Networking system. All 58 automated tests and the live `DiamondTopo` Mininet + Ryu diagnostic run pass, and the module is ready for final integration with Member 3 (Compiler) and Member 5 (Dashboard).
+Member 4 provides the verification, statistics, automated rollback, and experimentation layer of the Intent-Based Networking system. All 66 automated tests and the live `DiamondTopo` Mininet + Ryu diagnostic run pass, and the module is ready for final integration with Member 3 (Compiler) and Member 5 (Dashboard).

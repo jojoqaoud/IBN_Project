@@ -9,18 +9,160 @@ Responsibilities:
 4. Track rollback execution latency and recovery confirmation.
 """
 
+import json
 import time
+import urllib.error
+import urllib.request
 
 
 class RollbackManager:
     """Evaluates verification outcomes and executes state rollback when intents fail."""
 
-    def __init__(self, stats_collector=None, rollback_handler=None):
+    def __init__(
+        self,
+        stats_collector=None,
+        rollback_handler=None,
+        compiler_base_url=None,
+        verify_deletion=True,
+        request_fn=None,
+    ):
         self.stats_collector = stats_collector
-        self.rollback_handler = rollback_handler
+        self.compiler_base_url = compiler_base_url
+        self.verify_deletion = verify_deletion
+        self._request_fn = request_fn
+        if rollback_handler is not None:
+            self.rollback_handler = rollback_handler
+        elif compiler_base_url is not None:
+            self.rollback_handler = self.create_http_delete_handler(
+                base_url=compiler_base_url,
+                request_fn=request_fn,
+                stats_collector=stats_collector,
+                verify_deletion=verify_deletion,
+            )
+        else:
+            self.rollback_handler = None
         self.snapshots = {}
         self.last_snapshot = None
         self.rollback_history = []
+
+    @staticmethod
+    def create_http_delete_handler(
+        base_url="http://127.0.0.1:8080",
+        timeout=5.0,
+        request_fn=None,
+        stats_collector=None,
+        verify_deletion=True,
+    ):
+        """
+        Build a rollback_handler that calls Member 3's `DELETE /intent/{id}` endpoint
+        and optionally verifies cookie removal via Ryu `StatsCollector`.
+        """
+        clean_base = base_url.rstrip("/")
+
+        def _http_delete(intent_id, snapshot=None):
+            if intent_id is None:
+                return {
+                    "success": False,
+                    "restored_switches": [],
+                    "restored_flows_count": 0,
+                    "deletion_verified": False,
+                    "reason": "Cannot call DELETE /intent/{id} without intent_id.",
+                }
+
+            path = f"/intent/{intent_id}"
+            status_code = 200
+            if request_fn is not None:
+                resp = request_fn("DELETE", path, None)
+                if isinstance(resp, tuple) and len(resp) == 2:
+                    status_code, data = resp
+                else:
+                    data = resp
+            else:
+                url = f"{clean_base}{path}"
+                req = urllib.request.Request(url, method="DELETE")
+                try:
+                    with urllib.request.urlopen(req, timeout=timeout) as resp:
+                        status_code = resp.status
+                        raw = resp.read().decode("utf-8").strip()
+                        data = json.loads(raw) if raw else {}
+                except urllib.error.HTTPError as exc:
+                    status_code = exc.code
+                    raw = exc.read().decode("utf-8", errors="replace").strip()
+                    try:
+                        data = json.loads(raw) if raw else {"error": str(exc)}
+                    except json.JSONDecodeError:
+                        data = {"error": raw or str(exc)}
+                except urllib.error.URLError as exc:
+                    return {
+                        "success": False,
+                        "restored_switches": [],
+                        "restored_flows_count": 0,
+                        "deletion_verified": False,
+                        "reason": f"Cannot reach compiler DELETE endpoint at {url}: {exc.reason}",
+                    }
+
+            if not isinstance(data, dict):
+                return {
+                    "success": False,
+                    "restored_switches": [],
+                    "restored_flows_count": 0,
+                    "deletion_verified": False,
+                    "reason": f"Unexpected DELETE response type: {type(data).__name__}",
+                }
+
+            exec_status = data.get("execution_status") or data.get("status")
+            ok_http = 200 <= int(status_code) < 300
+            ok_status = (
+                data.get("success") is True
+                or exec_status in ("ROLLBACK_SENT", "DELETED", "ROLLED_BACK", "SUCCESS", "OK")
+            )
+            succeeded = ok_http and ok_status
+
+            removed_rules = data.get("removed_rules") or []
+            restored_switches = data.get("restored_switches")
+            if restored_switches is None:
+                seen = []
+                for rule in removed_rules:
+                    if isinstance(rule, dict) and rule.get("switch_id") is not None:
+                        sw = f"s{rule['switch_id']}"
+                        if sw not in seen:
+                            seen.append(sw)
+                restored_switches = seen
+
+            removed_count = data.get(
+                "removed_rule_count",
+                data.get("removed_flows_count", len(removed_rules)),
+            )
+
+            deletion_verified = None
+            reason = data.get("reason") or data.get("message") or data.get("error")
+            if succeeded and verify_deletion and stats_collector is not None and removed_rules:
+                check = stats_collector.verify_cookies_removed(removed_rules)
+                deletion_verified = check["verified"]
+                if not deletion_verified:
+                    succeeded = False
+                    reason = (
+                        f"DELETE {path} returned {exec_status}, but cookies still remain "
+                        f"on switches: {check['remaining_cookies']}"
+                    )
+
+            if not reason:
+                reason = (
+                    f"DELETE {path} succeeded ({exec_status})."
+                    if succeeded
+                    else f"DELETE {path} failed (HTTP {status_code}, status={exec_status})."
+                )
+
+            return {
+                "success": succeeded,
+                "restored_switches": restored_switches,
+                "restored_flows_count": removed_count,
+                "deletion_verified": deletion_verified,
+                "raw_response": data,
+                "reason": reason,
+            }
+
+        return _http_delete
 
     def process_verification(self, verification_result):
         """Determine whether rollback is required based on a verification result dict."""
@@ -116,6 +258,7 @@ class RollbackManager:
                     )
                     restored_switches = handler_result.get("restored_switches", [])
                     restored_flows = handler_result.get("restored_flows_count", 0)
+                    deletion_verified = handler_result.get("deletion_verified")
                     reason = handler_result.get(
                         "reason",
                         "Rollback executed via handler."
@@ -126,6 +269,7 @@ class RollbackManager:
                     succeeded = handler_result is not False
                     restored_switches = []
                     restored_flows = 0
+                    deletion_verified = None
                     reason = (
                         "Rollback executed via handler."
                         if succeeded
@@ -139,6 +283,7 @@ class RollbackManager:
                     "rollback_time_ms": elapsed_ms,
                     "restored_switches": restored_switches,
                     "restored_flows_count": restored_flows,
+                    "deletion_verified": deletion_verified,
                     "reason": reason,
                 }
                 self.rollback_history.append(record)

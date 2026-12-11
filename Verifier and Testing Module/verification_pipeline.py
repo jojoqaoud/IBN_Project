@@ -6,7 +6,10 @@ Connects PingTester, IperfTester, StatsCollector, Verifier, and RollbackManager
 into a single end-to-end automated verification and rollback workflow.
 """
 
+import json
 import time
+import urllib.error
+import urllib.request
 
 from iperf_tester import IperfTester
 from ping_tester import PingTester
@@ -25,14 +28,26 @@ class VerificationPipeline:
         rollback_manager=None,
         stats_collector=None,
         rollback_handler=None,
+        compiler_base_url=None,
+        status_poller=None,
+        max_wait_seconds=5.0,
+        poll_interval=0.25,
+        request_fn=None,
     ):
         self.verifier = verifier or Verifier()
         self.ping_tester = ping_tester or PingTester()
         self.iperf_tester = iperf_tester or IperfTester()
         self.stats_collector = stats_collector
+        self.compiler_base_url = compiler_base_url
+        self.status_poller = status_poller
+        self.max_wait_seconds = max_wait_seconds
+        self.poll_interval = poll_interval
+        self._request_fn = request_fn
         self.rollback_manager = rollback_manager or RollbackManager(
             stats_collector=stats_collector,
             rollback_handler=rollback_handler,
+            compiler_base_url=compiler_base_url,
+            request_fn=request_fn,
         )
         self.rollback_handler = rollback_handler
         self.history = []
@@ -55,6 +70,9 @@ class VerificationPipeline:
         post_rollback_verifier=None,
         auto_rollback=True,
         bidirectional_isolation=False,
+        status_poller=None,
+        max_wait_seconds=None,
+        poll_interval=None,
     ):
         """
         Run automatic behavioral tests for an applied intent, verify against the
@@ -81,6 +99,15 @@ class VerificationPipeline:
 
         test_result = dict(execution_report) if isinstance(execution_report, dict) else {}
         test_result.setdefault("execution_status", "SUCCESS")
+
+        if test_result.get("execution_status") == "SENT":
+            test_result = self._wait_for_final_status(
+                intent_id=intent.get("id"),
+                test_result=test_result,
+                status_poller=status_poller,
+                max_wait_seconds=max_wait_seconds,
+                poll_interval=poll_interval,
+            )
 
         exec_status = test_result.get("execution_status")
         if exec_status in (None, "SUCCESS"):
@@ -168,10 +195,15 @@ class VerificationPipeline:
                     test_result["_probe_error"] = "Intent missing 'target' for isolation test"
                     test_result["_probe_test_type"] = "isolation"
                     return test_result
+                peer_hosts = (
+                    intent.get("hosts")
+                    if "hosts" in intent
+                    else intent.get("isolation_scope")
+                )
                 probe = self.ping_tester.test_isolation(
                     net,
                     target,
-                    peer_hosts=intent.get("hosts"),
+                    peer_hosts=peer_hosts,
                     bidirectional=bidirectional_isolation,
                 )
                 test_result["probe_details"] = probe
@@ -250,6 +282,72 @@ class VerificationPipeline:
             return test_result
 
         return test_result
+
+    def _wait_for_final_status(
+        self,
+        intent_id,
+        test_result,
+        status_poller=None,
+        max_wait_seconds=None,
+        poll_interval=None,
+    ):
+        """Poll for a final execution_status when compiler initially returns 'SENT'."""
+        poller = status_poller or self.status_poller
+        if poller is None and self.compiler_base_url is not None and intent_id is not None:
+            poller = self._build_http_status_poller(self.compiler_base_url)
+
+        if poller is None:
+            return test_result
+
+        wait_limit = self.max_wait_seconds if max_wait_seconds is None else max_wait_seconds
+        interval = self.poll_interval if poll_interval is None else poll_interval
+        deadline = time.monotonic() + max(0.0, wait_limit)
+
+        while test_result.get("execution_status") == "SENT":
+            try:
+                update = poller(intent_id)
+                if isinstance(update, dict):
+                    test_result.update(update)
+            except Exception as exc:
+                test_result["_probe_error"] = f"Failed polling execution status: {exc}"
+                test_result["_probe_test_type"] = "execution"
+                return test_result
+
+            if test_result.get("execution_status") != "SENT":
+                break
+            if time.monotonic() >= deadline:
+                break
+            if interval > 0:
+                time.sleep(min(interval, max(0.0, deadline - time.monotonic())))
+
+        return test_result
+
+    def _build_http_status_poller(self, base_url):
+        clean_base = base_url.rstrip("/")
+
+        def _poll(intent_id):
+            path = f"/intent/{intent_id}"
+            if self._request_fn is not None:
+                resp = self._request_fn("GET", path, None)
+                if isinstance(resp, tuple) and len(resp) == 2:
+                    _, data = resp
+                    return data
+                return resp
+
+            url = f"{clean_base}{path}"
+            req = urllib.request.Request(url, method="GET")
+            try:
+                with urllib.request.urlopen(req, timeout=3.0) as resp:
+                    raw = resp.read().decode("utf-8").strip()
+                    return json.loads(raw) if raw else {}
+            except urllib.error.HTTPError as exc:
+                raw = exc.read().decode("utf-8", errors="replace").strip()
+                try:
+                    return json.loads(raw) if raw else {"execution_status": "ERROR", "error": str(exc)}
+                except json.JSONDecodeError:
+                    return {"execution_status": "ERROR", "error": raw or str(exc)}
+
+        return _poll
 
     def _maybe_rollback(
         self,
