@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Network intent",
+  "type": "object",
+  "required": ["type"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "integer", "minimum": 1},
+    "type": {"enum": ["block", "allow", "isolate", "route_via", "limit_bandwidth"]},
+    "src": {"type": "string", "minLength": 1},
+    "dst": {"type": "string", "minLength": 1},
+    "target": {"type": "string", "minLength": 1},
+    "via": {"type": "string", "minLength": 1},
+    "mbps": {"type": "number", "exclusiveMinimum": 0},
+    "explicit": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {"required": ["type"], "properties": {"type": {"enum": ["block", "allow"]}}},
+      "then": {"required": ["src", "dst"], "properties": {"target": false, "via": false, "mbps": false}}
+    },
+    {
+      "if": {"required": ["type"], "properties": {"type": {"const": "isolate"}}},
+      "then": {"required": ["target"], "properties": {"src": false, "dst": false, "via": false, "mbps": false}}
+    },
+    {
+      "if": {"required": ["type"], "properties": {"type": {"const": "route_via"}}},
+      "then": {"required": ["src", "dst", "via"], "properties": {"target": false, "mbps": false}}
+    },
+    {
+      "if": {"required": ["type"], "properties": {"type": {"const": "limit_bandwidth"}}},
+      "then": {"required": ["src", "dst", "mbps"], "properties": {"target": false, "via": false}}
+    }
+  ]
+}
