@@ -1,0 +1,38 @@
+[
+  {
+    "model": "openai/gpt-oss-20b",
+    "prompt": "zero_shot_minimal",
+    "cases": 10,
+    "schema_valid_pct": 80.0,
+    "type_accuracy_pct": 80.0,
+    "latency_mean_ms": 2292.7,
+    "latency_std_ms": 1188.7
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "prompt": "structured_rules",
+    "cases": 10,
+    "schema_valid_pct": 100.0,
+    "type_accuracy_pct": 100.0,
+    "latency_mean_ms": 2609.1,
+    "latency_std_ms": 1095.3
+  },
+  {
+    "model": "llama-3.3-70b-versatile",
+    "prompt": "zero_shot_minimal",
+    "cases": 10,
+    "schema_valid_pct": 0.0,
+    "type_accuracy_pct": 0.0,
+    "latency_mean_ms": 132.2,
+    "latency_std_ms": 34.8
+  },
+  {
+    "model": "llama-3.3-70b-versatile",
+    "prompt": "structured_rules",
+    "cases": 10,
+    "schema_valid_pct": 0.0,
+    "type_accuracy_pct": 0.0,
+    "latency_mean_ms": 135.5,
+    "latency_std_ms": 31.4
+  }
+]

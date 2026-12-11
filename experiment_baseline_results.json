@@ -1,0 +1,29 @@
+{
+  "runs": 5,
+  "summary": {
+    "baseline_no_val_ver": {
+      "unsafe_server": {
+        "caught_pct": 0.0,
+        "time_mean_ms": 691.6,
+        "time_std_ms": 239.1
+      },
+      "conflict_pair": {
+        "caught_pct": 0.0,
+        "time_mean_ms": 933.8,
+        "time_std_ms": 102.6
+      }
+    },
+    "full_ibn": {
+      "unsafe_server": {
+        "caught_pct": 100.0,
+        "time_mean_ms": 3535.5,
+        "time_std_ms": 1241.4
+      },
+      "conflict_pair": {
+        "caught_pct": 100.0,
+        "time_mean_ms": 12256.8,
+        "time_std_ms": 1177.9
+      }
+    }
+  }
+}

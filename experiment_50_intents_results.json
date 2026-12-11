@@ -1,0 +1,958 @@
+{
+  "summary": {
+    "total": 50,
+    "exact_match": 50,
+    "exact_accuracy_pct": 100.0,
+    "latency_mean_ms": 1975.8,
+    "latency_std_ms": 1555.1,
+    "per_type": {
+      "block": {
+        "total": 10,
+        "exact_match": 10,
+        "type_match": 10
+      },
+      "allow": {
+        "total": 10,
+        "exact_match": 10,
+        "type_match": 10
+      },
+      "isolate": {
+        "total": 10,
+        "exact_match": 10,
+        "type_match": 10
+      },
+      "route_via": {
+        "total": 10,
+        "exact_match": 10,
+        "type_match": 10
+      },
+      "limit_bandwidth": {
+        "total": 10,
+        "exact_match": 10,
+        "type_match": 10
+      }
+    }
+  },
+  "cases": [
+    {
+      "index": 1,
+      "command": "Block traffic from h1 to h2",
+      "expected": {
+        "type": "block",
+        "src": "h1",
+        "dst": "h2"
+      },
+      "got": {
+        "type": "block",
+        "src": "h1",
+        "dst": "h2"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 1161.7,
+      "error": null
+    },
+    {
+      "index": 2,
+      "command": "Deny communication from h4 to h8",
+      "expected": {
+        "type": "block",
+        "src": "h4",
+        "dst": "h8"
+      },
+      "got": {
+        "type": "block",
+        "src": "h4",
+        "dst": "h8"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 663.3,
+      "error": null
+    },
+    {
+      "index": 3,
+      "command": "Drop packets from h3 to h7",
+      "expected": {
+        "type": "block",
+        "src": "h3",
+        "dst": "h7"
+      },
+      "got": {
+        "type": "block",
+        "src": "h3",
+        "dst": "h7"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 661.3,
+      "error": null
+    },
+    {
+      "index": 4,
+      "command": "Prevent h5 from reaching h9",
+      "expected": {
+        "type": "block",
+        "src": "h5",
+        "dst": "h9"
+      },
+      "got": {
+        "type": "block",
+        "src": "h5",
+        "dst": "h9"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 643.4,
+      "error": null
+    },
+    {
+      "index": 5,
+      "command": "Stop traffic from h2 to h10",
+      "expected": {
+        "type": "block",
+        "src": "h2",
+        "dst": "h10"
+      },
+      "got": {
+        "type": "block",
+        "src": "h2",
+        "dst": "h10"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 621.0,
+      "error": null
+    },
+    {
+      "index": 6,
+      "command": "Block communication from clients to servers",
+      "expected": {
+        "type": "block",
+        "src": "clients",
+        "dst": "servers"
+      },
+      "got": {
+        "type": "block",
+        "src": "clients",
+        "dst": "servers"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 479.5,
+      "error": null
+    },
+    {
+      "index": 7,
+      "command": "Deny packets from iot to servers",
+      "expected": {
+        "type": "block",
+        "src": "iot",
+        "dst": "servers"
+      },
+      "got": {
+        "type": "block",
+        "src": "iot",
+        "dst": "servers"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 620.3,
+      "error": null
+    },
+    {
+      "index": 8,
+      "command": "Reject traffic from h6 to h1",
+      "expected": {
+        "type": "block",
+        "src": "h6",
+        "dst": "h1"
+      },
+      "got": {
+        "type": "block",
+        "src": "h6",
+        "dst": "h1"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 613.0,
+      "error": null
+    },
+    {
+      "index": 9,
+      "command": "Do not allow h9 to access h7",
+      "expected": {
+        "type": "block",
+        "src": "h9",
+        "dst": "h7"
+      },
+      "got": {
+        "type": "block",
+        "src": "h9",
+        "dst": "h7"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 808.6,
+      "error": null
+    },
+    {
+      "index": 10,
+      "command": "Block traffic from h10 to clients",
+      "expected": {
+        "type": "block",
+        "src": "h10",
+        "dst": "clients"
+      },
+      "got": {
+        "type": "block",
+        "src": "h10",
+        "dst": "clients"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 877.7,
+      "error": null
+    },
+    {
+      "index": 11,
+      "command": "Allow traffic from h1 to h2",
+      "expected": {
+        "type": "allow",
+        "src": "h1",
+        "dst": "h2"
+      },
+      "got": {
+        "type": "allow",
+        "src": "h1",
+        "dst": "h2"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 983.7,
+      "error": null
+    },
+    {
+      "index": 12,
+      "command": "Permit packets from h5 to h9",
+      "expected": {
+        "type": "allow",
+        "src": "h5",
+        "dst": "h9"
+      },
+      "got": {
+        "type": "allow",
+        "src": "h5",
+        "dst": "h9"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 727.2,
+      "error": null
+    },
+    {
+      "index": 13,
+      "command": "Enable communication from h3 to h7",
+      "expected": {
+        "type": "allow",
+        "src": "h3",
+        "dst": "h7"
+      },
+      "got": {
+        "type": "allow",
+        "src": "h3",
+        "dst": "h7"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 660.8,
+      "error": null
+    },
+    {
+      "index": 14,
+      "command": "Let h4 access h8",
+      "expected": {
+        "type": "allow",
+        "src": "h4",
+        "dst": "h8"
+      },
+      "got": {
+        "type": "allow",
+        "src": "h4",
+        "dst": "h8"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 576.4,
+      "error": null
+    },
+    {
+      "index": 15,
+      "command": "Allow traffic from clients to servers",
+      "expected": {
+        "type": "allow",
+        "src": "clients",
+        "dst": "servers"
+      },
+      "got": {
+        "type": "allow",
+        "src": "clients",
+        "dst": "servers"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 916.8,
+      "error": null
+    },
+    {
+      "index": 16,
+      "command": "Permit communication from h6 to h10",
+      "expected": {
+        "type": "allow",
+        "src": "h6",
+        "dst": "h10"
+      },
+      "got": {
+        "type": "allow",
+        "src": "h6",
+        "dst": "h10"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 471.3,
+      "error": null
+    },
+    {
+      "index": 17,
+      "command": "Accept packets from h2 to h7",
+      "expected": {
+        "type": "allow",
+        "src": "h2",
+        "dst": "h7"
+      },
+      "got": {
+        "type": "allow",
+        "src": "h2",
+        "dst": "h7"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 684.4,
+      "error": null
+    },
+    {
+      "index": 18,
+      "command": "Enable traffic from iot to h8",
+      "expected": {
+        "type": "allow",
+        "src": "iot",
+        "dst": "h8"
+      },
+      "got": {
+        "type": "allow",
+        "src": "iot",
+        "dst": "h8"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 705.1,
+      "error": null
+    },
+    {
+      "index": 19,
+      "command": "Allow h1 to reach h9",
+      "expected": {
+        "type": "allow",
+        "src": "h1",
+        "dst": "h9"
+      },
+      "got": {
+        "type": "allow",
+        "src": "h1",
+        "dst": "h9"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 789.6,
+      "error": null
+    },
+    {
+      "index": 20,
+      "command": "Permit access from h4 to h5",
+      "expected": {
+        "type": "allow",
+        "src": "h4",
+        "dst": "h5"
+      },
+      "got": {
+        "type": "allow",
+        "src": "h4",
+        "dst": "h5"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 677.9,
+      "error": null
+    },
+    {
+      "index": 21,
+      "command": "Isolate h1",
+      "expected": {
+        "type": "isolate",
+        "target": "h1"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "h1"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 407.9,
+      "error": null
+    },
+    {
+      "index": 22,
+      "command": "Quarantine h3",
+      "expected": {
+        "type": "isolate",
+        "target": "h3"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "h3"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 693.7,
+      "error": null
+    },
+    {
+      "index": 23,
+      "command": "Isolate host h6",
+      "expected": {
+        "type": "isolate",
+        "target": "h6"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "h6"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 388.2,
+      "error": null
+    },
+    {
+      "index": 24,
+      "command": "Disconnect h4 from the network",
+      "expected": {
+        "type": "isolate",
+        "target": "h4"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "h4"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 595.2,
+      "error": null
+    },
+    {
+      "index": 25,
+      "command": "Isolate h5",
+      "expected": {
+        "type": "isolate",
+        "target": "h5"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "h5"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 4523.2,
+      "error": null
+    },
+    {
+      "index": 26,
+      "command": "Quarantine h9",
+      "expected": {
+        "type": "isolate",
+        "target": "h9"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "h9"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3787.0,
+      "error": null
+    },
+    {
+      "index": 27,
+      "command": "Isolate h10",
+      "expected": {
+        "type": "isolate",
+        "target": "h10"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "h10"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3766.8,
+      "error": null
+    },
+    {
+      "index": 28,
+      "command": "Disconnect h2 from the network",
+      "expected": {
+        "type": "isolate",
+        "target": "h2"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "h2"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 1745.8,
+      "error": null
+    },
+    {
+      "index": 29,
+      "command": "Isolate iot",
+      "expected": {
+        "type": "isolate",
+        "target": "iot"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "iot"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 4671.8,
+      "error": null
+    },
+    {
+      "index": 30,
+      "command": "Isolate clients",
+      "expected": {
+        "type": "isolate",
+        "target": "clients"
+      },
+      "got": {
+        "type": "isolate",
+        "target": "clients"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 1709.9,
+      "error": null
+    },
+    {
+      "index": 31,
+      "command": "Route traffic from h1 to h8 through s7",
+      "expected": {
+        "type": "route_via",
+        "src": "h1",
+        "dst": "h8",
+        "via": "s7"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h1",
+        "dst": "h8",
+        "via": "s7"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 1886.6,
+      "error": null
+    },
+    {
+      "index": 32,
+      "command": "Send traffic from h1 to h8 via s3",
+      "expected": {
+        "type": "route_via",
+        "src": "h1",
+        "dst": "h8",
+        "via": "s3"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h1",
+        "dst": "h8",
+        "via": "s3"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3537.3,
+      "error": null
+    },
+    {
+      "index": 33,
+      "command": "Route packets from h4 to h7 through s8",
+      "expected": {
+        "type": "route_via",
+        "src": "h4",
+        "dst": "h7",
+        "via": "s8"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h4",
+        "dst": "h7",
+        "via": "s8"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 4550.1,
+      "error": null
+    },
+    {
+      "index": 34,
+      "command": "Forward traffic from h2 to h10 via s4",
+      "expected": {
+        "type": "route_via",
+        "src": "h2",
+        "dst": "h10",
+        "via": "s4"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h2",
+        "dst": "h10",
+        "via": "s4"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3490.8,
+      "error": null
+    },
+    {
+      "index": 35,
+      "command": "Route traffic from h3 to h9 through s2",
+      "expected": {
+        "type": "route_via",
+        "src": "h3",
+        "dst": "h9",
+        "via": "s2"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h3",
+        "dst": "h9",
+        "via": "s2"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 5039.6,
+      "error": null
+    },
+    {
+      "index": 36,
+      "command": "Direct traffic from h5 to h7 via s9",
+      "expected": {
+        "type": "route_via",
+        "src": "h5",
+        "dst": "h7",
+        "via": "s9"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h5",
+        "dst": "h7",
+        "via": "s9"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 513.5,
+      "error": null
+    },
+    {
+      "index": 37,
+      "command": "Send packets from h6 to h1 through s6",
+      "expected": {
+        "type": "route_via",
+        "src": "h6",
+        "dst": "h1",
+        "via": "s6"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h6",
+        "dst": "h1",
+        "via": "s6"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 2843.7,
+      "error": null
+    },
+    {
+      "index": 38,
+      "command": "Route traffic from h1 to h10 via s5",
+      "expected": {
+        "type": "route_via",
+        "src": "h1",
+        "dst": "h10",
+        "via": "s5"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h1",
+        "dst": "h10",
+        "via": "s5"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3513.1,
+      "error": null
+    },
+    {
+      "index": 39,
+      "command": "Forward traffic from h4 to h9 through s10",
+      "expected": {
+        "type": "route_via",
+        "src": "h4",
+        "dst": "h9",
+        "via": "s10"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h4",
+        "dst": "h9",
+        "via": "s10"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 4569.8,
+      "error": null
+    },
+    {
+      "index": 40,
+      "command": "Route traffic from h2 to h7 via s1",
+      "expected": {
+        "type": "route_via",
+        "src": "h2",
+        "dst": "h7",
+        "via": "s1"
+      },
+      "got": {
+        "type": "route_via",
+        "src": "h2",
+        "dst": "h7",
+        "via": "s1"
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3919.1,
+      "error": null
+    },
+    {
+      "index": 41,
+      "command": "Limit bandwidth between h1 and h2 to 10 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "h1",
+        "dst": "h2",
+        "mbps": 10.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "h1",
+        "dst": "h2",
+        "mbps": 10.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 427.6,
+      "error": null
+    },
+    {
+      "index": 42,
+      "command": "Limit bandwidth between h2 and h10 to 10 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "h2",
+        "dst": "h10",
+        "mbps": 10.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "h2",
+        "dst": "h10",
+        "mbps": 10.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 2674.7,
+      "error": null
+    },
+    {
+      "index": 43,
+      "command": "Cap traffic from h4 to h8 at 20 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "h4",
+        "dst": "h8",
+        "mbps": 20.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "h4",
+        "dst": "h8",
+        "mbps": 20.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3478.8,
+      "error": null
+    },
+    {
+      "index": 44,
+      "command": "Throttle bandwidth from h3 to h7 to 5 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "h3",
+        "dst": "h7",
+        "mbps": 5.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "h3",
+        "dst": "h7",
+        "mbps": 5.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3728.3,
+      "error": null
+    },
+    {
+      "index": 45,
+      "command": "Set rate limit from h5 to h9 to 15 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "h5",
+        "dst": "h9",
+        "mbps": 15.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "h5",
+        "dst": "h9",
+        "mbps": 15.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 4595.8,
+      "error": null
+    },
+    {
+      "index": 46,
+      "command": "Limit bandwidth from clients to servers to 25 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "clients",
+        "dst": "servers",
+        "mbps": 25.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "clients",
+        "dst": "servers",
+        "mbps": 25.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3532.1,
+      "error": null
+    },
+    {
+      "index": 47,
+      "command": "Restrict traffic from h6 to h8 to 8 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "h6",
+        "dst": "h8",
+        "mbps": 8.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "h6",
+        "dst": "h8",
+        "mbps": 8.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 1798.0,
+      "error": null
+    },
+    {
+      "index": 48,
+      "command": "Cap rate between h1 and h7 at 50 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "h1",
+        "dst": "h7",
+        "mbps": 50.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "h1",
+        "dst": "h7",
+        "mbps": 50.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 3706.3,
+      "error": null
+    },
+    {
+      "index": 49,
+      "command": "Limit bandwidth from iot to servers to 2 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "iot",
+        "dst": "servers",
+        "mbps": 2.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "iot",
+        "dst": "servers",
+        "mbps": 2.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 1813.3,
+      "error": null
+    },
+    {
+      "index": 50,
+      "command": "Throttle traffic from h9 to h10 to 12 mbps",
+      "expected": {
+        "type": "limit_bandwidth",
+        "src": "h9",
+        "dst": "h10",
+        "mbps": 12.0
+      },
+      "got": {
+        "type": "limit_bandwidth",
+        "src": "h9",
+        "dst": "h10",
+        "mbps": 12.0
+      },
+      "type_match": true,
+      "exact_match": true,
+      "latency_ms": 2540.2,
+      "error": null
+    }
+  ]
+}

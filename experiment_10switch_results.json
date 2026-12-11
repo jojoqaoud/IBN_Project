@@ -1,0 +1,348 @@
+{
+  "topology": {
+    "ok": true,
+    "switches": 10,
+    "hosts": 10
+  },
+  "runs_per_scenario": 5,
+  "summary": {
+    "block": {
+      "runs": 5,
+      "matched": 5,
+      "accuracy_pct": 100.0,
+      "e2e_mean_ms": 10184.47,
+      "e2e_std_ms": 1682.64,
+      "rollback_mean_ms": 84.06,
+      "rollback_std_ms": 51.17
+    },
+    "allow": {
+      "runs": 5,
+      "matched": 5,
+      "accuracy_pct": 100.0,
+      "e2e_mean_ms": 7143.53,
+      "e2e_std_ms": 569.39,
+      "rollback_mean_ms": 215.96,
+      "rollback_std_ms": 24.1
+    },
+    "isolate": {
+      "runs": 5,
+      "matched": 5,
+      "accuracy_pct": 100.0,
+      "e2e_mean_ms": 49064.65,
+      "e2e_std_ms": 242.69,
+      "rollback_mean_ms": 409.36,
+      "rollback_std_ms": 80.81
+    },
+    "limit_bandwidth": {
+      "runs": 5,
+      "matched": 5,
+      "accuracy_pct": 100.0,
+      "e2e_mean_ms": 11091.66,
+      "e2e_std_ms": 242.78,
+      "rollback_mean_ms": 216.49,
+      "rollback_std_ms": 15.3
+    },
+    "route_via_s7": {
+      "runs": 5,
+      "matched": 5,
+      "accuracy_pct": 100.0,
+      "e2e_mean_ms": 7663.63,
+      "e2e_std_ms": 1025.01,
+      "rollback_mean_ms": 283.1,
+      "rollback_std_ms": 83.72
+    },
+    "unsafe_server": {
+      "runs": 5,
+      "matched": 5,
+      "accuracy_pct": 100.0,
+      "e2e_mean_ms": 3884.06,
+      "e2e_std_ms": 1442.52,
+      "rollback_mean_ms": null,
+      "rollback_std_ms": null
+    }
+  },
+  "raw_runs": {
+    "block": [
+      {
+        "run": 1,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 11085.13,
+        "rollback_ms": 63.381,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_BLOCKED"
+      },
+      {
+        "run": 2,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 10395.66,
+        "rollback_ms": 67.113,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_BLOCKED"
+      },
+      {
+        "run": 3,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 8461.7,
+        "rollback_ms": 65.266,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_BLOCKED"
+      },
+      {
+        "run": 4,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 8577.51,
+        "rollback_ms": 49.769,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_BLOCKED"
+      },
+      {
+        "run": 5,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 12402.37,
+        "rollback_ms": 174.779,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_BLOCKED"
+      }
+    ],
+    "allow": [
+      {
+        "run": 1,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 6879.8,
+        "rollback_ms": 220.838,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_ALLOWED"
+      },
+      {
+        "run": 2,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 6880.62,
+        "rollback_ms": 220.137,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_ALLOWED"
+      },
+      {
+        "run": 3,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 7077.3,
+        "rollback_ms": 190.406,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_ALLOWED"
+      },
+      {
+        "run": 4,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 8139.25,
+        "rollback_ms": 196.902,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_ALLOWED"
+      },
+      {
+        "run": 5,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 6740.68,
+        "rollback_ms": 251.54,
+        "deletion_verified": true,
+        "actual_result": "CONNECTION_ALLOWED"
+      }
+    ],
+    "isolate": [
+      {
+        "run": 1,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 49194.38,
+        "rollback_ms": 428.257,
+        "deletion_verified": true,
+        "actual_result": "ALL_TARGET_CONNECTIONS_BLOCKED"
+      },
+      {
+        "run": 2,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 49263.19,
+        "rollback_ms": 361.596,
+        "deletion_verified": true,
+        "actual_result": "ALL_TARGET_CONNECTIONS_BLOCKED"
+      },
+      {
+        "run": 3,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 48849.73,
+        "rollback_ms": 543.345,
+        "deletion_verified": true,
+        "actual_result": "ALL_TARGET_CONNECTIONS_BLOCKED"
+      },
+      {
+        "run": 4,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 48756.25,
+        "rollback_ms": 355.278,
+        "deletion_verified": true,
+        "actual_result": "ALL_TARGET_CONNECTIONS_BLOCKED"
+      },
+      {
+        "run": 5,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 49259.7,
+        "rollback_ms": 358.308,
+        "deletion_verified": true,
+        "actual_result": "ALL_TARGET_CONNECTIONS_BLOCKED"
+      }
+    ],
+    "limit_bandwidth": [
+      {
+        "run": 1,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 11207.55,
+        "rollback_ms": 226.053,
+        "deletion_verified": true,
+        "actual_result": "Measured bandwidth = 9.86 Mbps"
+      },
+      {
+        "run": 2,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 10774.19,
+        "rollback_ms": 201.429,
+        "deletion_verified": true,
+        "actual_result": "Measured bandwidth = 9.88 Mbps"
+      },
+      {
+        "run": 3,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 11319.78,
+        "rollback_ms": 238.452,
+        "deletion_verified": true,
+        "actual_result": "Measured bandwidth = 9.86 Mbps"
+      },
+      {
+        "run": 4,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 10892.42,
+        "rollback_ms": 207.634,
+        "deletion_verified": true,
+        "actual_result": "Measured bandwidth = 9.88 Mbps"
+      },
+      {
+        "run": 5,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 11264.34,
+        "rollback_ms": 208.899,
+        "deletion_verified": true,
+        "actual_result": "Measured bandwidth = 9.86 Mbps"
+      }
+    ],
+    "route_via_s7": [
+      {
+        "run": 1,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 9361.98,
+        "rollback_ms": 283.125,
+        "deletion_verified": true,
+        "actual_result": "ACTUAL_PATH: ['s1', 's2', 's7', 's8', 's9', 's10']"
+      },
+      {
+        "run": 2,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 6882.94,
+        "rollback_ms": 205.801,
+        "deletion_verified": true,
+        "actual_result": "ACTUAL_PATH: ['s1', 's2', 's7', 's8', 's9', 's10']"
+      },
+      {
+        "run": 3,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 7222.68,
+        "rollback_ms": 196.667,
+        "deletion_verified": true,
+        "actual_result": "ACTUAL_PATH: ['s1', 's2', 's7', 's8', 's9', 's10']"
+      },
+      {
+        "run": 4,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 7872.83,
+        "rollback_ms": 389.298,
+        "deletion_verified": true,
+        "actual_result": "ACTUAL_PATH: ['s1', 's2', 's7', 's8', 's9', 's10']"
+      },
+      {
+        "run": 5,
+        "final_status": "VERIFIED",
+        "matched": true,
+        "e2e_ms": 6977.71,
+        "rollback_ms": 340.628,
+        "deletion_verified": true,
+        "actual_result": "ACTUAL_PATH: ['s1', 's2', 's7', 's8', 's9', 's10']"
+      }
+    ],
+    "unsafe_server": [
+      {
+        "run": 1,
+        "final_status": "REJECTED",
+        "matched": true,
+        "e2e_ms": 3532.67,
+        "rollback_ms": null,
+        "deletion_verified": null,
+        "actual_result": null
+      },
+      {
+        "run": 2,
+        "final_status": "REJECTED",
+        "matched": true,
+        "e2e_ms": 2793.63,
+        "rollback_ms": null,
+        "deletion_verified": null,
+        "actual_result": null
+      },
+      {
+        "run": 3,
+        "final_status": "REJECTED",
+        "matched": true,
+        "e2e_ms": 2646.84,
+        "rollback_ms": null,
+        "deletion_verified": null,
+        "actual_result": null
+      },
+      {
+        "run": 4,
+        "final_status": "REJECTED",
+        "matched": true,
+        "e2e_ms": 6196.09,
+        "rollback_ms": null,
+        "deletion_verified": null,
+        "actual_result": null
+      },
+      {
+        "run": 5,
+        "final_status": "REJECTED",
+        "matched": true,
+        "e2e_ms": 4251.08,
+        "rollback_ms": null,
+        "deletion_verified": null,
+        "actual_result": null
+      }
+    ]
+  }
+}

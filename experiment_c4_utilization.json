@@ -1,0 +1,8 @@
+{
+  "link_capacity_mbps": 100.0,
+  "iperf3_mbps": 98.324,
+  "ryu_stats_mbps": 90.576,
+  "utilization_pct": 90.576,
+  "error_pct": 7.88,
+  "passed_under_10pct": true
+}
