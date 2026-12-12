@@ -387,6 +387,29 @@ class Handler(BaseHTTPRequestHandler):
                 "link_capacity_mbps": topo_spec.get("link_capacity_mbps", 100),
                 "ryu_discovered_links": ryu_links if code == 200 else [],
             })
+        elif self.path.startswith("/flows"):
+            from urllib.parse import parse_qs, urlparse
+            qs = parse_qs(urlparse(self.path).query)
+            dpid_param = qs.get("dpid", [None])[0]
+            if dpid_param is not None:
+                dpid_int = int(dpid_param)
+                raw = {str(dpid_int): pipeline.stats_collector.get_flow_stats(dpid_int)}
+            else:
+                raw = pipeline.stats_collector.get_all_flow_stats()
+            flows = []
+            for dpid_key, entries in raw.items():
+                for f in entries or []:
+                    flows.append({
+                        "switch_id": f"s{dpid_key}" if str(dpid_key).isdigit() else str(dpid_key),
+                        "dpid": int(dpid_key) if str(dpid_key).isdigit() else dpid_key,
+                        "priority": f.get("priority", 0),
+                        "match": f.get("match", {}),
+                        "actions": f.get("actions", []),
+                        "packet_count": f.get("packet_count", 0),
+                        "byte_count": f.get("byte_count", 0),
+                        "cookie": f.get("cookie", 0),
+                    })
+            self.reply(200, {"total_flows": len(flows), "flows": flows})
         elif self.path.startswith("/utilization"):
             from urllib.parse import parse_qs, urlparse
             qs = parse_qs(urlparse(self.path).query)
