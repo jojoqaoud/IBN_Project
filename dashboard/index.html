@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IBN • Intent-Based Network</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <div class="ambient flower-a">✿</div><div class="ambient flower-b">✿</div>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">✿</div><div><b>IBN Studio</b><small>Intent-Based Networking</small></div></div>
+    <div class="top-actions"><span id="connection" class="pill pending">Checking backend…</span><button id="refreshBtn" class="ghost">↻ Refresh</button></div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div><p class="eyebrow">NETWORK CONTROL CENTER</p><h1>Manage your network<br><em>with natural language.</em></h1>
+      <p class="sub">Describe what you want. The IBN pipeline translates, validates, compiles, and verifies the intent.</p></div>
+      <div class="hero-flower">✿</div>
+    </section>
+
+    <section class="stats">
+      <article class="stat"><span>Switches</span><strong id="switchCount">—</strong><small>Live topology</small></article>
+      <article class="stat"><span>Hosts</span><strong id="hostCount">—</strong><small>Connected devices</small></article>
+      <article class="stat"><span>Active intents</span><strong id="intentCount">—</strong><small>Current policies</small></article>
+      <article class="stat"><span>Flow rules</span><strong id="flowCount">—</strong><small>OpenFlow entries</small></article>
+    </section>
+
+    <section class="grid-main">
+      <article class="panel composer">
+        <div class="panel-head"><div><p class="eyebrow">COMMAND CENTER</p><h2>New network intent</h2></div><span class="spark">✧</span></div>
+        <label for="command">What should the network do?</label>
+        <textarea id="command" rows="4" placeholder="Example: block traffic from h1 to h8"></textarea>
+        <div class="examples">
+          <button class="example" data-command="block traffic from h1 to h8">Block h1 → h8</button>
+          <button class="example" data-command="allow traffic from h1 to h7">Allow h1 → h7</button>
+          <button class="example" data-command="isolate h9">Isolate h9</button>
+          <button class="example" data-command="limit bandwidth from h1 to h8 to 10 Mbps">Limit bandwidth</button>
+        </div>
+        <button id="sendBtn" class="primary">Run intent <span>→</span></button>
+        <p class="hint">Only submit commands you intend to apply to the live Mininet network.</p>
+      </article>
+
+      <article class="panel result-panel">
+        <div class="panel-head"><div><p class="eyebrow">PIPELINE RESULT</p><h2>Execution details</h2></div><span id="status" class="pill neutral">Waiting</span></div>
+        <div id="emptyResult" class="empty"><div>✿</div><b>Your result will appear here</b><span>Submit an intent to see translation, validation, execution and verification.</span></div>
+        <div id="result" class="result hidden">
+          <div class="result-block"><h3>Original command</h3><p id="resultCommand">—</p></div>
+          <div class="result-block"><h3>Translated JSON</h3><pre id="intentJson">{}</pre></div>
+          <div class="result-block"><h3>Validation</h3><pre id="validationJson">—</pre></div>
+          <div class="result-block"><h3>Execution & verification</h3><pre id="verificationJson">—</pre></div>
+          <div id="clarification" class="clarification hidden"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-lower">
+      <article class="panel">
+        <div class="panel-head"><div><p class="eyebrow">POLICY MANAGEMENT</p><h2>Active intents</h2></div><button id="intentsRefresh" class="text-btn">Refresh</button></div>
+        <div id="intentsList" class="list-empty">No active intents loaded yet.</div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><p class="eyebrow">NETWORK OVERVIEW</p><h2>Topology summary</h2></div></div>
+        <div class="topology-summary">
+          <div><span>Switches</span><b id="topoSwitches">—</b></div>
+          <div><span>Hosts</span><b id="topoHosts">—</b></div>
+          <div><span>Configured links</span><b id="linkCount">—</b></div>
+          <div><span>Link capacity</span><b id="capacity">—</b></div>
+        </div>
+        <p class="topology-note">Live topology information is read from the project backend. Start the full IBN stack before submitting commands.</p>
+      </article>
+    </section>
+    <footer>IBN Studio <span>•</span> Dashboard interface for Track 4</footer>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="static/app.js"></script>
+</body>
+</html>
