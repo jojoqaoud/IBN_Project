@@ -23,7 +23,7 @@ TEST_CASES = [
     ("cap rate from h1 to h7 at 5 mbps", "limit_bandwidth"),
 ]
 
-MODELS = ["openai/gpt-oss-20b", "llama-3.3-70b-versatile"]
+MODELS = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 
 PROMPTS = {
     "zero_shot_minimal": (
