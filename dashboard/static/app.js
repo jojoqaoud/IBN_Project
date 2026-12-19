@@ -31,7 +31,7 @@ async function submit(){
     $("intentJson").textContent=JSON.stringify(data.intent??{},null,2);
     $("validationJson").textContent=JSON.stringify(data.validation??{},null,2);
     $("verificationJson").textContent=JSON.stringify({execution:data.execution,verification:data.verification,final_status:data.final_status},null,2);
-    if(data.clarification_question){$("clarification").textContent=data.clarification_question;$("clarification").classList.remove("hidden")}
+    if(data.clarification_question||data.explanation){$("clarification").textContent=data.clarification_question||data.explanation;$("clarification").classList.remove("hidden")}
     const good=data.final_status==="VERIFIED"||data.final_status==="EXPLAINED";
     setStatus(data.final_status||"Completed",good?"ok":"bad");toast(data.final_status||"Request completed");await refresh();
   }catch(e){setStatus("Request failed","bad");$("verificationJson").textContent=e.message;toast(e.message)}
