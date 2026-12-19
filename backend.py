@@ -176,33 +176,45 @@ def detect_ambiguity(text):
     return None
 
 
-def explain_network_state(lang="both"):
+def explain_network_state(lang="both", query=""):
     """Summarize live topology, active intents, and Ryu statistics in English and/or Arabic."""
     sw_count = len(net.switches) if net is not None else 0
     h_count = len(net.hosts) if net is not None else 0
     stats = {}
     if pipeline is not None:
         try:
-            stats = pipeline.stats_collector.collect_network_summary()
+            stats = pipeline.stats_collector.summarize_network_stats()
         except Exception:
             stats = {}
 
     total_flows = stats.get("total_flows", 0)
     total_packets = stats.get("total_flow_packets", 0)
     dropped = stats.get("total_dropped_packets", 0)
-    active_list = [f"#{k}: {v['command']}" for k, v in active.items()]
-    active_en = ", ".join(active_list) if active_list else "none"
-    active_ar = "، ".join(active_list) if active_list else "لا يوجد"
+
+    mentioned_hosts = re.findall(r"\bh(?:10|[1-9])\b", (query or "").lower())
+    relevant = []
+    for k, v in active.items():
+        it = v.get("intent", {})
+        fields = " ".join(str(it.get(f, "")) for f in ("src", "dst", "target", "via")).lower()
+        if not mentioned_hosts or any(h in fields for h in mentioned_hosts):
+            relevant.append(f"#{k} ({it.get('type', '')}): {v['command']}")
+
+    if mentioned_hosts and not relevant:
+        en_policies = f"no active restrictions affecting {', '.join(mentioned_hosts)} (normal shortest-path forwarding applies)"
+        ar_policies = f"لا توجد قيود نشطة على {', '.join(mentioned_hosts)} (التوجيه يعمل عبر أقصر مسار)"
+    else:
+        en_policies = ", ".join(relevant) if relevant else "none"
+        ar_policies = "، ".join(relevant) if relevant else "لا يوجد"
 
     en = (
         f"Network has {sw_count} switches and {h_count} hosts (100 Mbps, 2ms links). "
-        f"Live stats: {total_flows} active OpenFlow rules, {total_packets} matched packets, "
-        f"{dropped} dropped packets. Active intents ({len(active)}): {active_en}."
+        f"Live Ryu stats: {total_flows} active OpenFlow rules, {total_packets} matched packets, "
+        f"{dropped} dropped packets. Active policies ({len(active)} total): {en_policies}."
     )
     ar = (
         f"الشبكة تحتوي على {sw_count} سويتشات و{h_count} أجهزة (بسرعة 100 Mbps وتأخير 2ms). "
-        f"الإحصائيات الحالية: {total_flows} قاعدة OpenFlow، {total_packets} حزمة، و{dropped} حزمة مفقودة. "
-        f"السياسات النشطة ({len(active)}): {active_ar}."
+        f"إحصائيات Ryu الحالية: {total_flows} قاعدة OpenFlow، {total_packets} حزمة، و{dropped} حزمة مفقودة. "
+        f"السياسات النشطة ({len(active)} إجمالاً): {ar_policies}."
     )
     if lang == "ar":
         return {"language": "ar", "explanation": ar, "stats": stats, "active_intents": len(active)}
@@ -213,9 +225,9 @@ def explain_network_state(lang="both"):
 
 def run_command(text):
     low = text.lower()
-    if any(k in low for k in ("explain", "network state", "network status", "حالة الشبكة", "اشرح", "وضع الشبكة")):
+    if any(k in low for k in ("explain", "why", "network state", "network status", "حالة الشبكة", "اشرح", "وضع الشبكة", "ليه")):
         lang = "ar" if any("\u0600" <= ch <= "\u06ff" for ch in text) else "en"
-        exp = explain_network_state(lang=lang)
+        exp = explain_network_state(lang=lang, query=text)
         return {
             "command": text,
             "intent": None,
