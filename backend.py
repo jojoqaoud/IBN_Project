@@ -27,6 +27,7 @@ VAL_PY = os.environ.get("VAL_PY", "")
 PORT = int(os.environ.get("BACKEND_PORT", "8000"))
 TOPO_PATH = ROOT / "topology.json"
 GROUPS_PATH = ROOT / "groups.json"
+DASHBOARD_DIR = ROOT / "dashboard"
 LINK_DELAY = "2ms"
 
 # Load the Member 1 files by their real names (M1_translator.py imports intent_schema).
@@ -363,11 +364,25 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def reply_file(self, path, content_type):
+        data = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_OPTIONS(self):
         self.reply(200, {})
 
     def do_GET(self):
-        if self.path == "/health":
+        if self.path in ("/", "/index.html") and (DASHBOARD_DIR / "index.html").exists():
+            self.reply_file(DASHBOARD_DIR / "index.html", "text/html; charset=utf-8")
+        elif self.path == "/static/app.js" and (DASHBOARD_DIR / "static" / "app.js").exists():
+            self.reply_file(DASHBOARD_DIR / "static" / "app.js", "application/javascript; charset=utf-8")
+        elif self.path == "/static/style.css" and (DASHBOARD_DIR / "static" / "style.css").exists():
+            self.reply_file(DASHBOARD_DIR / "static" / "style.css", "text/css; charset=utf-8")
+        elif self.path == "/health":
             self.reply(200, {"ok": True, "switches": len(net.switches), "hosts": len(net.hosts)})
         elif self.path == "/intents":
             self.reply(200, list(active.values()))
